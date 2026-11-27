@@ -1,0 +1,50 @@
+name: Build IPA
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+
+jobs:
+  build:
+    # صورة Xcode 27 من GitHub (Apple Silicon بس)
+    runs-on: xcode-27
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install JS deps
+        run: npm ci
+
+      - name: Generate native iOS project
+        run: npx expo prebuild --platform ios --clean
+
+      - name: Build unsigned (Release)
+        working-directory: ios
+        run: |
+          xcodebuild \
+            -workspace Rakhama.xcworkspace \
+            -scheme Rakhama \
+            -configuration Release \
+            -sdk iphoneos \
+            -destination 'generic/platform=iOS' \
+            -derivedDataPath build \
+            CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" \
+            | tail -n 40
+
+      - name: Package IPA
+        run: |
+          mkdir -p Payload
+          cp -R ios/build/Build/Products/Release-iphoneos/Rakhama.app Payload/
+          zip -qr Rakhama.ipa Payload
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Rakhama-ipa
+          path: Rakhama.ipa
+          if-no-files-found: error
