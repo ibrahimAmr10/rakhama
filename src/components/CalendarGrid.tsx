@@ -1,8 +1,8 @@
-import React from 'react';
+import React, { useMemo } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { monthGrid, startOfDay } from '../dates';
 import { S } from '../strings';
-import { colors } from '../theme';
+import { useColors } from '../theme';
 import { Glass } from './Glass';
 
 export interface DayMark {
@@ -22,51 +22,55 @@ interface Props {
 }
 
 function CalendarGridBase({ year, month, selected, today, marks, onSelect, onPrev, onNext }: Props) {
+  const c = useColors();
+  const s = useMemo(() => StyleSheet.create({
+    card: { borderRadius: 32, padding: 16 },
+    header: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: 10, direction: 'ltr' },
+    nav: { width: 40, height: 40, alignItems: 'center', justifyContent: 'center' },
+    navText: { fontSize: 30, lineHeight: 34 },
+    month: { fontSize: 20, fontWeight: '800' },
+    week: { flexDirection: 'row', direction: 'ltr', marginBottom: 4 },
+    weekday: { flex: 1, textAlign: 'center', fontSize: 12, fontWeight: '600' },
+    grid: { flexDirection: 'row', flexWrap: 'wrap', direction: 'ltr' },
+    cell: { width: `${100 / 7}%`, height: 50, alignItems: 'center', justifyContent: 'center' },
+    day: { width: 36, height: 36, borderRadius: 18, alignItems: 'center', justifyContent: 'center' },
+    dayText: { fontSize: 16, fontWeight: '600', fontVariant: ['tabular-nums'] },
+    dot: { width: 5, height: 5, borderRadius: 3, marginTop: 1 },
+  }), []);
   const cells = monthGrid(year, month);
   return (
-    <Glass style={styles.card}>
-      <View style={styles.header}>
-        <Pressable onPress={onPrev} hitSlop={12} style={styles.nav}>
-          <Text style={styles.navText}>‹</Text>
-        </Pressable>
-        <Text style={styles.month}>
-          {S.months[month]} {year}
-        </Text>
-        <Pressable onPress={onNext} hitSlop={12} style={styles.nav}>
-          <Text style={styles.navText}>›</Text>
-        </Pressable>
+    <Glass style={s.card}>
+      <View style={s.header}>
+        <Pressable onPress={onPrev} hitSlop={12} style={s.nav}><Text style={[s.navText, { color: c.text }]}>‹</Text></Pressable>
+        <Text style={[s.month, { color: c.text }]}>{S.months[month]} {year}</Text>
+        <Pressable onPress={onNext} hitSlop={12} style={s.nav}><Text style={[s.navText, { color: c.text }]}>›</Text></Pressable>
       </View>
-      <View style={styles.week}>
-        {S.weekdays.map((w) => (
-          <Text key={w} style={styles.weekday}>
-            {w}
-          </Text>
-        ))}
+      <View style={s.week}>
+        {S.weekdays.map((w) => <Text key={w} style={[s.weekday, { color: c.textFaint }]}>{w}</Text>)}
       </View>
-      <View style={styles.grid}>
+      <View style={s.grid}>
         {cells.map((day, i) => {
-          if (day === null) return <View key={`e${i}`} style={styles.cell} />;
+          if (day === null) return <View key={`e${i}`} style={s.cell} />;
           const ts = startOfDay(new Date(year, month, day));
           const mark = marks.get(ts);
           const isSel = ts === selected;
           const isToday = ts === today;
           return (
-            <Pressable key={ts} style={styles.cell} onPress={() => onSelect(ts)}>
+            <Pressable key={ts} style={s.cell} onPress={() => onSelect(ts)}>
               <View
                 style={[
-                  styles.day,
-                  isToday && !isSel && styles.today,
-                  isSel && styles.selected,
+                  s.day,
+                  isToday && !isSel && { borderWidth: 1.5, borderColor: c.accent },
+                  isSel && { backgroundColor: c.accent },
                 ]}
               >
-                <Text style={[styles.dayText, isSel && styles.dayTextSel]}>{day}</Text>
+                <Text style={[s.dayText, { color: isSel ? c.onAccent : c.text }, isSel && { fontWeight: '800' }]}>{day}</Text>
               </View>
               <View
                 style={[
-                  styles.dot,
+                  s.dot,
+                  { backgroundColor: mark && mark.pending > 0 ? c.accent : c.textFaint },
                   !mark && { opacity: 0 },
-                  mark && mark.pending > 0 && { backgroundColor: colors.gold },
-                  mark && mark.pending === 0 && { backgroundColor: colors.textFaint },
                 ]}
               />
             </Pressable>
@@ -78,21 +82,3 @@ function CalendarGridBase({ year, month, selected, today, marks, onSelect, onPre
 }
 
 export const CalendarGrid = React.memo(CalendarGridBase);
-
-const styles = StyleSheet.create({
-  card: { borderRadius: 32, padding: 16 },
-  header: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: 10, direction: 'ltr' },
-  nav: { width: 40, height: 40, alignItems: 'center', justifyContent: 'center' },
-  navText: { color: colors.text, fontSize: 30, lineHeight: 34 },
-  month: { color: colors.text, fontSize: 20, fontWeight: '800' },
-  week: { flexDirection: 'row', direction: 'ltr', marginBottom: 4 },
-  weekday: { flex: 1, textAlign: 'center', color: colors.textFaint, fontSize: 12, fontWeight: '600' },
-  grid: { flexDirection: 'row', flexWrap: 'wrap', direction: 'ltr' },
-  cell: { width: `${100 / 7}%`, height: 50, alignItems: 'center', justifyContent: 'center' },
-  day: { width: 36, height: 36, borderRadius: 18, alignItems: 'center', justifyContent: 'center' },
-  today: { borderWidth: 1.5, borderColor: colors.gold },
-  selected: { backgroundColor: colors.gold },
-  dayText: { color: colors.text, fontSize: 16, fontWeight: '600', fontVariant: ['tabular-nums'] },
-  dayTextSel: { color: '#1A1030', fontWeight: '800' },
-  dot: { width: 5, height: 5, borderRadius: 3, marginTop: 1 },
-});

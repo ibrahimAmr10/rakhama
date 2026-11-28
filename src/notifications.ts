@@ -1,13 +1,13 @@
 import * as Notifications from 'expo-notifications';
 import { AppState } from 'react-native';
 import { INTERRUPTION_LEVEL } from './config';
-import { plan } from './planner';
+import { plan, type PlanOptions } from './planner';
 import type { Appointment } from './types';
 
 export function configureNotifications(): void {
   Notifications.setNotificationHandler({
     handleNotification: async (n) => {
-      // والتطبيق مفتوح، شاشة السؤال بتهتز بنفسها. نكتم الإلحاح ونسيب التذكير المسبق بس.
+      // والتطبيق مفتوح، شاشة الأسئلة بترنّ بنفسها. نكتم الإلحاح ونسيب التذكير المسبق بس.
       const isPre = n.request.content.data?.kind === 'pre';
       const quiet = AppState.currentState === 'active' && !isPre;
       return {
@@ -33,11 +33,11 @@ export async function ensurePermission(): Promise<boolean> {
 let chain: Promise<void> = Promise.resolve();
 
 /** بيمسح كل المجدول ويعيد بناءه. الطلبات بتتنفذ ورا بعض عشان متتداخلش. */
-export function reschedule(appts: Appointment[]): Promise<void> {
+export function reschedule(appts: Appointment[], opts: PlanOptions = {}): Promise<void> {
   chain = chain
     .then(async () => {
       await Notifications.cancelAllScheduledNotificationsAsync();
-      const items = plan(appts, Date.now());
+      const items = plan(appts, Date.now(), opts);
       await Promise.all(
         items.map((p) =>
           Notifications.scheduleNotificationAsync({
@@ -45,7 +45,7 @@ export function reschedule(appts: Appointment[]): Promise<void> {
             content: {
               title: p.title,
               body: p.body,
-              sound: 'default',
+              sound: p.sound,
               interruptionLevel: INTERRUPTION_LEVEL,
               threadIdentifier: p.apptId,
               data: { apptId: p.apptId, kind: p.kind },

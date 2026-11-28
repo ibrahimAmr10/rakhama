@@ -41,3 +41,10 @@ export function formatSpan(ms: number): string {
   if (mins || parts.length === 0) parts.push(`${mins} دقيقة`);
   return parts.slice(0, 2).join(' و ');
 }
+
+/** 1 = إثنين ... 7 = أحد */
+export const isoWeekday = (d: Date): number => (d.getDay() === 0 ? 7 : d.getDay());
+
+export function formatClock(hour: number, minute: number): string {
+  return `${hour % 12 || 12}:${minute.toString().padStart(2, '0')} ${hour >= 12 ? 'م' : 'ص'}`;
+}

@@ -1,49 +1,47 @@
-import React from 'react';
+import React, { useMemo } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { ALERT_WINDOW_MIN } from '../config';
 import { formatTime } from '../dates';
 import { S } from '../strings';
-import { colors } from '../theme';
+import { useColors } from '../theme';
 import type { Appointment } from '../types';
 import { Glass } from './Glass';
 
 interface Props {
   appt: Appointment;
   now: number;
+  showDay?: boolean;
   onPress: () => void;
 }
 
-export function AppointmentRow({ appt, now, onPress }: Props) {
+export function AppointmentRow({ appt, now, showDay, onPress }: Props) {
+  const c = useColors();
+  const s = useMemo(() => StyleSheet.create({
+    row: { borderRadius: 26, padding: 16, flexDirection: 'row', alignItems: 'center', gap: 14 },
+    time: { minWidth: 74, fontSize: 20, fontWeight: '800', fontVariant: ['tabular-nums'], writingDirection: 'ltr' },
+    body: { flex: 1, gap: 3 },
+    title: { fontSize: 17, fontWeight: '700' },
+    desc: { fontSize: 13 },
+    badge: { fontSize: 14, fontWeight: '800' },
+  }), []);
   const missed = !appt.doneAt && now >= appt.at + ALERT_WINDOW_MIN * 60000;
-  const detail =
-    appt.leadMin > 0
-      ? `تذكير قبلها بـ ${appt.leadMin} دقيقة، وسؤال ${S.kinds[appt.challenge]}`
-      : `من غير تذكير مسبق، وسؤال ${S.kinds[appt.challenge]}`;
+  const kinds = appt.challenges.map((k) => S.kinds[k]).join('، ');
+  const d = new Date(appt.at);
   return (
     <Pressable onPress={onPress}>
-      <Glass interactive style={[styles.row, appt.doneAt ? { opacity: 0.6 } : null]}>
-        <View style={styles.timeBox}>
-          <Text style={styles.time}>{formatTime(appt.at)}</Text>
+      <Glass interactive style={[s.row, appt.doneAt ? { opacity: 0.6 } : null]}>
+        <View>
+          <Text style={[s.time, { color: c.accent }]}>{formatTime(appt.at)}</Text>
+          {showDay ? <Text style={{ color: c.textFaint, fontSize: 12 }}>{`${d.getDate()} ${S.months[d.getMonth()]}`}</Text> : null}
         </View>
-        <View style={styles.body}>
-          <Text style={styles.title} numberOfLines={2}>
-            {appt.title}
-          </Text>
-          <Text style={styles.detail}>{detail}</Text>
+        <View style={s.body}>
+          <Text style={[s.title, { color: c.text }]} numberOfLines={2}>{appt.title}</Text>
+          {appt.description ? <Text style={[s.desc, { color: c.textDim }]} numberOfLines={2}>{appt.description}</Text> : null}
+          <Text style={[s.desc, { color: c.textFaint }]}>{kinds}</Text>
         </View>
-        {appt.doneAt ? <Text style={[styles.badge, { color: colors.ok }]}>{S.done}</Text> : null}
-        {missed ? <Text style={[styles.badge, { color: colors.bad }]}>{S.missed}</Text> : null}
+        {appt.doneAt ? <Text style={[s.badge, { color: c.ok }]}>{S.done}</Text> : null}
+        {missed ? <Text style={[s.badge, { color: c.bad }]}>{S.missed}</Text> : null}
       </Glass>
     </Pressable>
   );
 }
-
-const styles = StyleSheet.create({
-  row: { borderRadius: 26, padding: 16, flexDirection: 'row', alignItems: 'center', gap: 14 },
-  timeBox: { minWidth: 74 },
-  time: { color: colors.gold, fontSize: 20, fontWeight: '800', fontVariant: ['tabular-nums'], writingDirection: 'ltr' },
-  body: { flex: 1, gap: 3 },
-  title: { color: colors.text, fontSize: 17, fontWeight: '700' },
-  detail: { color: colors.textDim, fontSize: 13 },
-  badge: { fontSize: 14, fontWeight: '800' },
-});

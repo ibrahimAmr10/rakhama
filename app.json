@@ -2,14 +2,14 @@
   "expo": {
     "name": "Rakhama",
     "slug": "rakhama",
-    "version": "1.0.0",
+    "version": "2.0.0",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
     "userInterfaceStyle": "dark",
     "ios": {
       "supportsTablet": false,
       "bundleIdentifier": "com.rakhama.app",
-      "buildNumber": "1",
+      "buildNumber": "2",
       "infoPlist": {
         "CFBundleDisplayName": "رخامة",
         "ITSAppUsesNonExemptEncryption": false
@@ -20,6 +20,44 @@
         "expo-notifications",
         {
           "enableRemoteNotifications": false
+        }
+      ],
+      [
+        "expo-audio",
+        {
+          "microphonePermission": false
+        }
+      ],
+      [
+        "expo-sensors",
+        {
+          "motionPermission": "التطبيق بيستخدم حركة الجهاز وعدّاد الخطوات في أسئلة التأكيد (هز الموبايل والمشي)."
+        }
+      ],
+      [
+        "react-native-alarm-scheduler",
+        {
+          "alarmKitUsageDescription": "التطبيق محتاج إذن المنبهات عشان يرنّ منبه حقيقي في وقت المواعيد.",
+          "iosAlarmSounds": [
+            "./assets/sounds/bell_high.wav",
+            "./assets/sounds/bell_low.wav",
+            "./assets/sounds/bell_mid.wav",
+            "./assets/sounds/calm_high.wav",
+            "./assets/sounds/calm_low.wav",
+            "./assets/sounds/calm_mid.wav",
+            "./assets/sounds/classic_high.wav",
+            "./assets/sounds/classic_low.wav",
+            "./assets/sounds/classic_mid.wav",
+            "./assets/sounds/digital_high.wav",
+            "./assets/sounds/digital_low.wav",
+            "./assets/sounds/digital_mid.wav",
+            "./assets/sounds/rise_high.wav",
+            "./assets/sounds/rise_low.wav",
+            "./assets/sounds/rise_mid.wav",
+            "./assets/sounds/siren_high.wav",
+            "./assets/sounds/siren_low.wav",
+            "./assets/sounds/siren_mid.wav"
+          ]
         }
       ]
     ]
